@@ -27,12 +27,6 @@ def source_png():
     return os.path.join(here, "entry.png")
 
 
-def output_png():
-    """Where the harness expects the entry: $MAKEFUN_OUTPUT_DIR/entry.png."""
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    return os.path.join(out_dir, "entry.png")
-
-
 def check_png(data):
     """Fail loudly rather than hand the judge a broken picture."""
     if not data.startswith(PNG_SIGNATURE):
@@ -66,8 +60,10 @@ def main():
         data = fh.read()
     width, height = check_png(data)
 
-    dst = output_png()
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    # The harness sets MAKEFUN_OUTPUT_DIR; /output is its sandbox default.
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    dst = os.path.join(out_dir, "entry.png")
+    os.makedirs(out_dir, exist_ok=True)
     with open(dst, "wb") as fh:
         fh.write(data)
 
